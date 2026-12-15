@@ -1,25 +1,23 @@
-**Идея**
+**Emulating CdM-16 in QEMU**
 
-CdM-16 — учебная 16-битная процессорная архитектура для изучения устройства процессоров, машинных инструкций и ассемблера.
+*Vladimir Lysakov, Nikita Legkov, Ruslan Bogomolov*
 
-QEMU — эмулятор, который моделирует процессор, память и устройства, позволяя запускать программы разных архитектур на обычном компьютере.
+## Project goal
 
-**Цель проекта** — добавить поддержку архитектуры CdM-16 в QEMU и расширить инструменты LLVM для запуска и отладки программ CdM-16, включая поддержку LLDB.
+CdM-16 is a 16-bit teaching architecture. Students explore the processor circuit in Logisim and write programs in assembly. A circuit simulator lets them follow signals through the hardware as it executes an instruction. For a long program, simulating each circuit element takes considerable time.
 
-В отличие от моделирования схемы процессора в Logisim, QEMU будет воспроизводить поведение инструкций и преобразовывать их через TCG (Tiny Code Generator) в машинный код процессора компьютера. Проект дополнит существующие инструменты CdM-16 и станет практическим примером интеграции новой архитектуры в QEMU.
+The delay adds up when a student is debugging an algorithm. Computing a large factorial, for example, requires multiword arithmetic. Each time the student changes how the program handles a carry, they have to run it again and wait for every multiplication to finish.
 
-**Инструменты разработки**
+Our goal is to run CdM-16 programs faster while preserving the processor behavior students learn in their coursework.
 
-Основной язык реализации — C. Для моделирования процессора и памяти используется инфраструктура QEMU.
+## How it works
 
-Источниками информации об архитектуре служат спецификация CdM-16, cdm-devkit и документация QEMU. Для контроля версий используется Git.
+We added CdM-16 support to QEMU, an open-source emulator. QEMU reads instructions in blocks and uses its Tiny Code Generator (TCG) to translate them into machine code for the host computer. When a loop returns to a block that QEMU has already translated, the emulator can reuse that code.
 
-**Задачи**
+Students assemble a CdM-16 program, load it into QEMU and interact with it in a terminal. For the project demonstration, we will run a program that accepts a number over a serial port (UART) and sends back its factorial. A student who enters 10 will see “10! = 3628800” and can immediately enter another number.
 
-1. Интегрировать CdM-16 в QEMU как отдельную целевую архитектуру. 
-2. Реализовать процессор CdM-16: его регистры, флаги, декодирование и выполнение набора инструкций через TCG.
-3. Обеспечить запуск программ: реализовать модель памяти, загрузку машинного кода и выполнение программ CdM-16.
-4. Исправить генерацию DWARF: добавить корректное описание стековых кадров, необходимое для построения стек-трейсов.
-5. Добавить поддержку CdM-16 в LLDB: зарегистрировать архитектуру и реализовать необходимую логику для работы отладчика с программами CdM-16.
-6. Реализовать дизассемблер CdM-16: обеспечить преобразование машинного кода CdM-16 обратно в ассемблерные инструкции.
-7. Подготовить документацию: описать порядок сборки эмулятора, подготовки и запуска программ.
+## Results
+
+We compared QEMU with the Java reference emulator for CdM-16 (`cocoemu-server`). Two programs computed Fibonacci numbers and a third computed a factorial. We ran each program in QEMU with five different limits on the number of instructions per block. The mean speedup across the 15 comparisons was 32.82×.
+
+The main result is a working CdM-16 emulator with memory and a UART. We also implemented a disassembler in LLVM and refined the way DWARF describes stack frames. We plan to use this work to support debugging CdM-16 programs in LLDB.

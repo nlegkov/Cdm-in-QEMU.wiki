@@ -50,13 +50,13 @@ Example launch command. Replace `<build-dir>` with the build directory. The imag
 
 **QR-02. Coverage.** The `llvm-cov` report shall show 100% line, function, branch and region coverage for `target/cdm16`, `hw/cdm16` and `hw/char/cdm_uart.c`.
 
-## 6. Comparison with the reference emulator
+## 6. Performance
 
 **QR-03. Execution time.** For each of the three benchmarks, QEMU shall produce the same result as the CdM-16 reference emulator in less time. Both runs use the same host and input data. The timed interval excludes keyboard input and UART output.
 
 The first program computes F(1000) by repeated addition using multiword arithmetic. The second computes F(35) recursively. The third computes 1000! using multiword arithmetic.
 
-### 6.1. Benchmark results
+### 6.1. Comparison with the reference emulator
 
 The number in parentheses is the maximum number of CdM-16 instructions per QEMU translation block. The baseline is the Java reference emulator (`cocoemu-server`). We assembled the programs with `cocas`.
 
@@ -75,6 +75,23 @@ Table 1. Program execution time in seconds
 ### 6.2. Calculating speedup
 
 For each configuration, divide the reference time by the QEMU time. For example, with a limit of 32 instructions, the speedup for 1000! is 8.561462 / 0.207264 ≈ 41.31. The last row gives the mean of five ratios for each program. The mean across all 15 ratios is 32.82×.
+
+### 6.3. Comparison with Logisim
+
+The `fact_uart.circ` circuit uses the CdM-16 Java component from `logisim-cdm-emulator-0.2.3.jar`. Logisim simulates the clock and the signals between the processor and memory. This circuit does not simulate the individual logic gates inside the processor.
+
+For each input, we assembled `fact.asm` and loaded the same binary image into both environments. We disconnected the UART in a copy of the circuit and ran Logisim 2.7.1 without a graphical interface or a clock rate limit. QEMU used shared memory for code and data.
+
+In Logisim, we timed execution from the first clock tick until the CPU signaled `HALT`. In QEMU, we timed the interval from sending `cont` to receiving the `SHUTDOWN` event. This interval includes QMP communication overhead. Both measurements exclude application startup and image loading.
+
+Table 2. Median execution time in milliseconds
+
+| Input | Logisim, ms | QEMU, ms | Speedup |
+| :--- | ---: | ---: | ---: |
+| 10! | 243.0621 | 0.4554 | ≈ 534× |
+| 50! | 1695.3432 | 0.7160 | ≈ 2368× |
+
+We discarded the first three runs in each environment and took the median of the next seven. Speedup is the Logisim median divided by the QEMU median. We verified each factorial and compared all 65,536 bytes of memory after every run. All results matched.
 
 ## 7. Acceptance criteria
 

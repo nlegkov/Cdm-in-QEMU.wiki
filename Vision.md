@@ -4,7 +4,7 @@
 
 ## Project goal
 
-CdM-16 is a 16-bit teaching architecture. Students explore the processor circuit in Logisim and write programs in assembly. A circuit simulator lets them follow signals through the hardware as it executes an instruction. For a long program, simulating each circuit element takes considerable time.
+CdM-16 is a 16-bit teaching architecture. In Logisim, students can follow the signals between the processor, memory and UART. Our circuit uses a Java component for the CdM-16 processor. Logisim propagates signals between components on each clock tick, while Java code models the processor’s internal logic.
 
 The delay adds up when a student is debugging an algorithm. Computing a large factorial, for example, requires multiword arithmetic. Each time the student changes how the program handles a carry, they have to run it again and wait for every multiplication to finish.
 
@@ -18,6 +18,6 @@ Students assemble a CdM-16 program, load it into QEMU and interact with it in a 
 
 ## Results
 
-We compared QEMU with the Java reference emulator for CdM-16 (`cocoemu-server`). Two programs computed Fibonacci numbers and a third computed a factorial. We ran each program in QEMU with five different limits on the number of instructions per block. The mean speedup across the 15 comparisons was 32.82×.
+QEMU ran the same CdM-16 program about 534 times faster than Logisim for 10! and 2,368 times faster for 50!. In a separate series of 15 comparisons against the reference emulator `cocoemu-server`, QEMU achieved a mean speedup of 32.82×.
 
 The main result is a working CdM-16 emulator with memory and a UART. We also implemented a disassembler in LLVM and refined the way DWARF describes stack frames. We plan to use this work to support debugging CdM-16 programs in LLDB.

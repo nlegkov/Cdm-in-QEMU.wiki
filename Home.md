@@ -8,3 +8,4 @@ The emulator models the processor, memory and a serial port (UART). Students can
 
 - [Vision](https://github.com/nlegkov/Cdm-in-QEMU/wiki/Vision) explains the project goals and how QEMU speeds up execution.
 - [Software Requirements Specification (SRS)](https://github.com/nlegkov/Cdm-in-QEMU/wiki/SRS) describes the emulator’s behavior, acceptance criteria and performance benchmarks.
+- [Team Contributions](https://github.com/nlegkov/Cdm-in-QEMU/wiki/Team-Contributions) lists each team member’s work and links to the commits, pull requests and downloadable task log.
